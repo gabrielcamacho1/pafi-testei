@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAFI - Protocolo de Avaliacao Fonologica Infantil</title>
+<style>
+/* ========== RESET E BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #2ecc71;
+  --green-bg: #eafaf1;
+  --green-border: #27ae60;
+  --red: #e74c3c;
+  --red-bg: #fdedec;
+  --red-border: #c0392b;
+  --yellow: #f39c12;
+  --yellow-bg: #fef9e7;
+  --yellow-border: #e67e22;
+  --blue: #3498db;
+  --blue-bg: #ebf5fb;
+  --blue-border: #2980b9;
+  --purple: #9b59b6;
+  --purple-bg: #f4ecf7;
+  --purple-border: #8e44ad;
+  --gray: #95a5a6;
+  --gray-bg: #f8f9fa;
+  --dark: #2c3e50;
+  --light: #ecf0f1;
+  --white: #ffffff;
+  --shadow: 0 2px 8px rgba(0,0,0,0.1);
+  --shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+  --radius: 12px;
+  --transition: all 0.2s ease;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f0f2f5;
+  color: var(--dark);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ========== HEADER ========== */
+.header {
+  background: linear-gradient(135deg, #2c3e50, #3498db);
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 1.4rem; font-weight: 700; }
+.header small { opacity: 0.85; font-size: 0.85rem; display: block; margin-top: 2px; }
+.header-logo {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* ========== LAYOUT PRINCIPAL ========== */
+.app-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 0;
+  min-height: calc(100vh - 80px);
+}
+
+/* ========== AREA PRINCIPAL ========== */
+.main-area {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+}
+
+/* ========== DADOS DO PACIENTE ========== */
+.patient-section {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.patient-section h2 {
+  font-size: 1.1rem;
+  color: var(--dark);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.patient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.field-group { display: flex; flex-direction: column; gap: 4px; }
+.field-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7f8c8d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.field-group input, .field-group textarea {
+  padding: 10px 14px;
+  border: 2px solid var(--light);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.field-group input:focus, .field-group textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+}
+.field-group textarea { resize: vertical; min-height: 60px; }
+.age-display {
+  background: var(--blue-bg);
+  color: var(--blue-border);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 2px solid transparent;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+}
+
+/* ========== FILTROS ========== */
+.filters-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.filter-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--light);
+  border-radius: 20px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: var(--transition);
+  color: var(--dark);
+}
+.filter-btn:hover { border-color: var(--blue); color: var(--blue); }
+.filter-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+.search-input {
+  padding: 8px 14px;
+  border: 2px solid var(--light);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  width: 200px;
+  margin-left: auto;
+  transition: var(--transition);
+}
+.search-input:focus { outline: none; border-color: var(--blue); }
+
+/* ========== GRID DE CARDS ========== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ========== CARD DE ITEM ========== */
+.item-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  transition: var(--transition);
+  border-left: 5px solid var(--gray);
+  position: relative;
+}
+.item-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.item-card.status-correto { border-left-color: var(--green); background: var(--green-bg); }
+.item-card.status-alterado { border-left-color: var(--red); background: var(--red-bg); }
+.item-card.status-nao-nomeou { border-left-color: var(--yellow); background: var(--yellow-bg); }
+.item-card.status-imitacao { border-left-color: var(--blue); background: var(--blue-bg); }
+.item-card.status-nao-reconheceu { border-left-color: var(--purple); background: var(--purple-bg); }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.card-word {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+.card-number {
+  font-size: 0.75rem;
+  background: var(--light);
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: #7f8c8d;
+  font-weight: 600;
+}
+.card-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.meta-tag {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.meta-tag.type {
+  background: #e8daef;
+  color: #6c3483;
+}
+.meta-tag.phoneme {
+  background: #d5f5e3;
+  color: #1e8449;
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+}
+
+.card-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.status-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 2px solid var(--light);
+  border-radius: 8px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: var(--transition);
+  text-align: center;
+  line-height: 1.2;
+  color: var(--dark);
+}
+.status-btn:hover { transform: scale(1.03); }
+.status-btn.sel-correto { background: var(--green); color: white; border-color: var(--green-border); }
+.status-btn.sel-alterado { background: var(--red); color: white; border-color: var(--red-border); }
+.status-btn.sel-nao-nomeou { background: var(--yellow); color: white; border-color: var(--yellow-border); }
+.status-btn.sel-imitacao { background: var(--blue); color: white; border-color: var(--blue-border); }
+.status-btn.sel-nao-reconheceu { background: var(--purple); color: white; border-color: var(--purple-border); }
+
+.card-production input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--light);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.card-production input:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+.card-production label {
+  font-size: 0.75rem;
+  color: #7f8c8d;
+  margin-bottom: 3px;
+  display: block;
+}
+
+/* ========== PAINEL LATERAL ========== */
+.sidebar {
+  background: var(--white);
+  border-left: 1px solid var(--light);
+  padding: 0;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+  position: sticky;
+  top: 80px;
+}
+.sidebar-section {
+  padding: 20px;
+  border-bottom: 1px solid var(--light);
+}
+.sidebar-section h3 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #7f8c8d;
+  margin-bottom: 14px;
+}
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat-box {
+  text-align: center;
+  padding: 12px 8px;
+  border-radius: 10px;
+  background: var(--gray-bg);
+}
+.stat-box .number {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.stat-box .label {
+  font-size: 0.7rem;
+  color: #7f8c8d;
+  margin-top: 4px;
+  font-weight: 500;
+}
+.stat-box.green .number { color: var(--green-border); }
+.stat-box.red .number { color: var(--red-border); }
+.stat-box.yellow .number { color: var(--yellow-border); }
+.stat-box.blue .number { color: var(--blue-border); }
+.stat-box.purple .number { color: var(--purple-border); }
+.stat-box.total { grid-column: 1 / -1; background: var(--dark); }
+.stat-box.total .number { color: white; }
+.stat-box.total .label { color: rgba(255,255,255,0.7); }
+
+/* Barra de progresso */
+.progress-bar-container {
+  margin-top: 14px;
+}
+.progress-bar {
+  height: 10px;
+  background: var(--light);
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+}
+.progress-segment {
+  height: 100%;
+  transition: width 0.4s ease;
+}
+.progress-segment.green { background: var(--green); }
+.progress-segment.red { background: var(--red); }
+.progress-segment.yellow { background: var(--yellow); }
+.progress-segment.blue { background: var(--blue); }
+.progress-segment.purple { background: var(--purple); }
+.progress-label {
+  font-size: 0.8rem;
+  color: #7f8c8d;
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* Fonemas alterados lista */
+.altered-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.altered-list li {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.altered-phoneme {
+  background: var(--red-bg);
+  color: var(--red-border);
+  border: 1px solid var(--red);
+}
+.altered-structure {
+  background: var(--yellow-bg);
+  color: var(--yellow-border);
+  border: 1px solid var(--yellow);
+}
+.no-data {
+  font-size: 0.85rem;
+  color: #bdc3c7;
+  font-style: italic;
+}
+
+/* Alerta de idade */
+.age-alert {
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+.age-alert.ok { background: var(--green-bg); color: var(--green-border); border: 2px solid var(--green); }
+.age-alert.warning { background: var(--red-bg); color: var(--red-border); border: 2px solid var(--red); }
+.age-alert.no-data { background: var(--gray-bg); color: var(--gray); border: 2px solid var(--light); font-weight: 400; }
+.age-alert-details {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-align: left;
+}
+.age-alert-details li {
+  margin-bottom: 4px;
+  list-style: disc inside;
+}
+
+/* ========== BOTOES DE ACAO ========== */
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.action-btn {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.action-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-report { background: linear-gradient(135deg, #2c3e50, #34495e); color: white; }
+.btn-export-json { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+.btn-export-txt { background: linear-gradient(135deg, #2980b9, #3498db); color: white; }
+.btn-reset { background: linear-gradient(135deg, #c0392b, #e74c3c); color: white; font-size: 0.8rem; padding: 8px; }
+
+/* ========== MODAL DE RELATORIO ========== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: var(--white);
+  border-radius: var(--radius);
+  max-width: 800px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--light);
+  position: sticky;
+  top: 0;
+  background: var(--white);
+  z-index: 1;
+}
+.modal-header h2 { font-size: 1.2rem; }
+.modal-close {
+  width: 36px; height: 36px;
+  border: none; background: var(--light);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { background: var(--red); color: white; }
+.modal-body {
+  padding: 24px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.modal-actions {
+  padding: 16px 24px;
+  border-top: 1px solid var(--light);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  background: var(--white);
+}
+.modal-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.modal-btn.primary { background: var(--blue); color: white; }
+.modal-btn.secondary { background: var(--light); color: var(--dark); }
+.modal-btn:hover { transform: translateY(-1px); }
+
+/* ========== RESPONSIVO ========== */
+@media (max-width: 900px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    max-height: none;
+    border-left: none;
+    border-top: 3px solid var(--light);
+  }
+  .main-area {
+    max-height: none;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .header { padding: 14px 16px; }
+  .header h1 { font-size: 1.1rem; }
+  .main-area { padding: 16px; }
+  .patient-grid { grid-template-columns: 1fr; }
+  .status-btn { font-size: 0.65rem; padding: 6px 2px; }
+}
+
+/* ========== PRINT ========== */
+@media print {
+  .header, .sidebar, .filters-bar, .card-buttons, .card-production, .action-buttons { display: none !important; }
+  .app-layout { grid-template-columns: 1fr; }
+  .item-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header">
+  <div class="header-logo">&#127908;</div>
+  <div>
+    <h1>PAFI - Protocolo de Avaliacao Fonologica Infantil</h1>
+    <small>Sistema Digital de Avaliacao Fonoaudiologica | Bueno, Vidor & Alves (2010)</small>
+  </div>
+</header>
+
+<!-- ========== LAYOUT ========== -->
+<div class="app-layout">
+
+  <!-- ===== AREA PRINCIPAL ===== -->
+  <main class="main-area">
+
+    <!-- Dados do Paciente -->
+    <section class="patient-section">
+      <h2>&#128203; Dados do Paciente</h2>
+      <div class="patient-grid">
+        <div class="field-group">
+          <label>Nome completo</label>
+          <input type="text" id="patientName" placeholder="Nome da crianca">
+        </div>
+        <div class="field-group">
+          <label>Data de nascimento</label>
+          <input type="date" id="patientDOB">
+        </div>
+        <div class="field-group">
+          <label>Idade (automatica)</label>
+          <div class="age-display" id="patientAge">Selecione a data de nascimento</div>
+        </div>
+        <div class="field-group">
+          <label>Prontuario</label>
+          <input type="text" id="patientRecord" placeholder="Numero do prontuario">
+        </div>
+        <div class="field-group" style="grid-column: 1 / -1;">
+          <label>Observacoes</label>
+          <textarea id="patientNotes" placeholder="Observacoes clinicas relevantes..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <div class="filters-bar">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="onset-simples">Onset Simples</button>
+      <button class="filter-btn" data-filter="onset-complexo">Onset Complexo</button>
+      <button class="filter-btn" data-filter="coda">Coda</button>
+      <button class="filter-btn" data-filter="pendente">Pendentes</button>
+      <button class="filter-btn" data-filter="alterado">Alterados</button>
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar palavra...">
+    </div>
+
+    <!-- Cards -->
+    <div class="cards-grid" id="cardsContainer"></div>
+
+  </main>
+
+  <!-- ===== PAINEL LATERAL ===== -->
+  <aside class="sidebar">
+
+    <!-- Estatisticas -->
+    <div class="sidebar-section">
+      <h3>&#128202; Resultados em Tempo Real</h3>
+      <div class="stats-grid">
+        <div class="stat-box total">
+          <div class="number" id="statTotal">0</div>
+          <div class="label">Avaliados</div>
+        </div>
+        <div class="stat-box green">
+          <div class="number" id="statCorreto">0</div>
+          <div class="label">Corretos</div>
+        </div>
+        <div class="stat-box red">
+          <div class="number" id="statAlterado">0</div>
+          <div class="label">Alterados</div>
+        </div>
+        <div class="stat-box yellow">
+          <div class="number" id="statNaoNomeou">0</div>
+          <div class="label">Nao nomeou</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="number" id="statImitacao">0</div>
+          <div class="label">Imitacao</div>
+        </div>
+        <div class="stat-box purple">
+          <div class="number" id="statNaoReconheceu">0</div>
+          <div class="label">Nao reconheceu</div>
+        </div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-label" id="progressLabel">0 / 43 itens</div>
+      </div>
+    </div>
+
+    <!-- Fonemas Alterados -->
+    <div class="sidebar-section">
+      <h3>&#128308; Fonemas Alterados</h3>
+      <ul class="altered-list" id="alteredPhonemes">
+        <li class="no-data">Nenhum fonema alterado</li>
+      </ul>
+    </div>
+
+    <!-- Estruturas Alteradas -->
+    <div class="sidebar-section">
+      <h3>&#128312; Estruturas Alteradas</h3>
+      <ul class="altered-list" id="alteredStructures">
+        <li class="no-data">Nenhuma estrutura alterada</li>
+      </ul>
+    </div>
+
+    <!-- Analise por Idade -->
+    <div class="sidebar-section">
+      <h3>&#128167; Analise por Idade</h3>
+      <div class="age-alert no-data" id="ageAnalysis">
+        Preencha a data de nascimento e avalie itens para ver a analise por idade.
+      </div>
+    </div>
+
+    <!-- Acoes -->
+    <div class="sidebar-section">
+      <h3>&#9881; Acoes</h3>
+      <div class="action-buttons">
+        <button class="action-btn btn-report" onclick="generateReport()">&#128196; Gerar Relatorio</button>
+        <button class="action-btn btn-export-json" onclick="exportJSON()">&#128229; Baixar JSON</button>
+        <button class="action-btn btn-export-txt" onclick="exportTXT()">&#128196; Baixar TXT</button>
+        <button class="action-btn btn-reset" onclick="resetAll()">&#128465; Limpar Tudo</button>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- ===== MODAL DE RELATORIO ===== -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>&#128196; Relatorio da Avaliacao</h2>
+      <button class="modal-close" onclick="closeReport()">&times;</button>
+    </div>
+    <div class="modal-body" id="reportBody"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeReport()">Fechar</button>
+      <button class="modal-btn primary" onclick="copyReport()">&#128203; Copiar Texto</button>
+      <button class="modal-btn primary" onclick="printReport()">&#128424; Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   DADOS DO PROTOCOLO PAFI
+   43 palavras dissílabas avaliando todos os segmentos do PB
+   em todas as posições silábicas possíveis.
+   Baseado em Bueno, Vidor & Alves (2010).
+   ========================================================== */
+
+const PROTOCOL_ITEMS = [
+  // === PLOSIVAS ===
+  { id:1,  word:"bola",   type:"Onset Simples",   category:"onset-simples", phonemes:["/b/"], position:"Onset Inicial", ageExpected:2.0 },
+  { id:2,  word:"rabo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/b/"], position:"Onset Medial", ageExpected:2.0 },
+  { id:3,  word:"dedo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/d/"], position:"Onset Inicial e Medial", ageExpected:2.0 },
+  { id:4,  word:"gato",   type:"Onset Simples",   category:"onset-simples", phonemes:["/g/"], position:"Onset Inicial", ageExpected:2.0 },
+  { id:5,  word:"fogo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/g/"], position:"Onset Medial", ageExpected:2.0 },
+  { id:6,  word:"cafe",   type:"Onset Simples",   category:"onset-simples", phonemes:["/k/"], position:"Onset Inicial", ageExpected:2.0 },
+  { id:7,  word:"vaca",   type:"Onset Simples",   category:"onset-simples", phonemes:["/k/"], position:"Onset Medial", ageExpected:2.0 },
+  { id:8,  word:"sapo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/p/"], position:"Onset Medial", ageExpected:2.0 },
+  { id:9,  word:"pasta",  type:"Onset Simples",   category:"onset-simples", phonemes:["/p/","/t/"], position:"Onset Inicial e Medial", ageExpected:2.0 },
+  { id:10, word:"teia",   type:"Onset Simples",   category:"onset-simples", phonemes:["/t/"], position:"Onset Inicial", ageExpected:2.0 },
+
+  // === FRICATIVAS ===
+  { id:11, word:"fogo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/f/"], position:"Onset Inicial", ageExpected:3.0 },
+  { id:12, word:"cafe",   type:"Onset Simples",   category:"onset-simples", phonemes:["/f/"], position:"Onset Medial (grafema)", ageExpected:3.0 },
+  { id:13, word:"vaca",   type:"Onset Simples",   category:"onset-simples", phonemes:["/v/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:14, word:"chave",  type:"Onset Simples",   category:"onset-simples", phonemes:["/v/"], position:"Onset Medial", ageExpected:3.5 },
+  { id:15, word:"sapo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/s/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:16, word:"osso",   type:"Onset Simples",   category:"onset-simples", phonemes:["/s/"], position:"Onset Medial", ageExpected:3.5 },
+  { id:17, word:"zebra",  type:"Onset Simples",   category:"onset-simples", phonemes:["/z/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:18, word:"asa",    type:"Onset Simples",   category:"onset-simples", phonemes:["/z/"], position:"Onset Medial", ageExpected:3.5 },
+  { id:19, word:"chave",  type:"Onset Simples",   category:"onset-simples", phonemes:["/ʃ/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:20, word:"lixo",   type:"Onset Simples",   category:"onset-simples", phonemes:["/ʃ/"], position:"Onset Medial", ageExpected:3.5 },
+  { id:21, word:"jornal", type:"Onset Simples",   category:"onset-simples", phonemes:["/ʒ/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:22, word:"feijao", type:"Onset Simples",   category:"onset-simples", phonemes:["/ʒ/"], position:"Onset Medial", ageExpected:3.5 },
+
+  // === NASAIS ===
+  { id:23, word:"meia",   type:"Onset Simples",   category:"onset-simples", phonemes:["/m/"], position:"Onset Inicial", ageExpected:2.0 },
+  { id:24, word:"limao",  type:"Onset Simples",   category:"onset-simples", phonemes:["/m/"], position:"Onset Medial", ageExpected:2.0 },
+  { id:25, word:"nuvem",  type:"Onset Simples",   category:"onset-simples", phonemes:["/n/"], position:"Onset Inicial", ageExpected:2.0 },
+  { id:26, word:"linha",  type:"Onset Simples",   category:"onset-simples", phonemes:["/ɲ/"], position:"Onset Medial", ageExpected:3.0 },
+
+  // === LIQUIDAS ===
+  { id:27, word:"lapis",  type:"Onset Simples",   category:"onset-simples", phonemes:["/l/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:28, word:"olho",   type:"Onset Simples",   category:"onset-simples", phonemes:["/ʎ/"], position:"Onset Medial", ageExpected:4.0 },
+  { id:29, word:"hora",   type:"Onset Simples",   category:"onset-simples", phonemes:["/ʁ/"], position:"Onset Inicial", ageExpected:3.5 },
+  { id:30, word:"carro",  type:"Onset Simples",   category:"onset-simples", phonemes:["/ʁ/"], position:"Onset Medial", ageExpected:3.5 },
+
+  // === ONSET COMPLEXO (encontros consonantais) ===
+  { id:31, word:"bruxa",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/bɾ/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:32, word:"zebra",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/bɾ/"], position:"Onset Complexo Medial", ageExpected:5.0 },
+  { id:33, word:"dragao", type:"Onset Complexo",  category:"onset-complexo", phonemes:["/dɾ/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:34, word:"quadro", type:"Onset Complexo",  category:"onset-complexo", phonemes:["/dɾ/"], position:"Onset Complexo Medial", ageExpected:5.0 },
+  { id:35, word:"fruta",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/fɾ/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:36, word:"cofre",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/fɾ/"], position:"Onset Complexo Medial", ageExpected:5.0 },
+  { id:37, word:"cruz",   type:"Onset Complexo",  category:"onset-complexo", phonemes:["/kɾ/"], position:"Onset Complexo Inicial", ageExpected:5.5 },
+  { id:38, word:"grama",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/gɾ/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:39, word:"tigre",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/gɾ/"], position:"Onset Complexo Medial", ageExpected:5.0 },
+  { id:40, word:"trem",   type:"Onset Complexo",  category:"onset-complexo", phonemes:["/tɾ/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:41, word:"planta", type:"Onset Complexo",  category:"onset-complexo", phonemes:["/pl/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:42, word:"bloco",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/bl/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:43, word:"flor",   type:"Onset Complexo",  category:"onset-complexo", phonemes:["/fl/"], position:"Onset Complexo Inicial", ageExpected:5.0 },
+  { id:44, word:"globo",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/gl/"], position:"Onset Complexo Inicial", ageExpected:5.5 },
+  { id:45, word:"clips",  type:"Onset Complexo",  category:"onset-complexo", phonemes:["/kl/"], position:"Onset Complexo Inicial", ageExpected:5.5 },
+
+  // === CODA ===
+  { id:46, word:"garfo",  type:"Coda",            category:"coda", phonemes:["/ɾ/"], position:"Coda Medial", ageExpected:4.0 },
+  { id:47, word:"flor",   type:"Coda",            category:"coda", phonemes:["/ɾ/"], position:"Coda Final", ageExpected:4.0 },
+  { id:48, word:"pasta",  type:"Coda",            category:"coda", phonemes:["/s/"], position:"Coda Medial", ageExpected:3.5 },
+  { id:49, word:"lapis",  type:"Coda",            category:"coda", phonemes:["/s/"], position:"Coda Final", ageExpected:3.5 },
+  { id:50, word:"trem",   type:"Coda",            category:"coda", phonemes:["/N/"], position:"Coda Final (nasal)", ageExpected:2.5 },
+  { id:51, word:"limao",  type:"Coda",            category:"coda", phonemes:["/N/"], position:"Coda Final (nasal)", ageExpected:2.5 },
+  { id:52, word:"nuvem",  type:"Coda",            category:"coda", phonemes:["/N/"], position:"Coda Final (nasal)", ageExpected:2.5 },
+];
+
+/* ==========================================================
+   TABELA DE AQUISICAO POR IDADE (em anos)
+   Baseado na literatura de aquisição fonológica do PB
+   ========================================================== */
+const PHONEME_AGE_TABLE = {
+  "/p/": 2.0, "/b/": 2.0, "/t/": 2.0, "/d/": 2.0, "/k/": 2.0, "/g/": 2.0,
+  "/m/": 2.0, "/n/": 2.0, "/ɲ/": 3.0,
+  "/f/": 3.0, "/v/": 3.5, "/s/": 3.5, "/z/": 3.5,
+  "/ʃ/": 3.5, "/ʒ/": 3.5,
+  "/l/": 3.5, "/ʎ/": 4.0,
+  "/ʁ/": 3.5, "/ɾ/": 4.0,
+  "/N/": 2.5,
+  // Encontros consonantais
+  "/bɾ/": 5.0, "/dɾ/": 5.0, "/fɾ/": 5.0, "/kɾ/": 5.5,
+  "/gɾ/": 5.0, "/tɾ/": 5.0, "/pɾ/": 5.0,
+  "/pl/": 5.0, "/bl/": 5.0, "/fl/": 5.0,
+  "/gl/": 5.5, "/kl/": 5.5,
+};
+
+/* ==========================================================
+   ESTADO DA APLICACAO
+   ========================================================== */
+const state = {
+  responses: {},   // { itemId: { status, production } }
+  patientAge: null // em anos (float)
+};
+
+/* ==========================================================
+   INICIALIZACAO
+   ========================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  renderCards();
+  setupEventListeners();
+  updateResults();
+});
+
+/* ==========================================================
+   RENDERIZACAO DE CARDS
+   ========================================================== */
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  container.innerHTML = PROTOCOL_ITEMS.map(item => `
+    <div class="item-card" id="card-${item.id}" data-id="${item.id}" data-category="${item.category}">
+      <div class="card-header">
+        <span class="card-word">${capitalize(item.word)}</span>
+        <span class="card-number">#${item.id}</span>
+      </div>
+      <div class="card-meta">
+        <span class="meta-tag type">${item.type}</span>
+        <span class="meta-tag phoneme">${item.phonemes.join(', ')}</span>
+      </div>
+      <div style="font-size:0.75rem;color:#7f8c8d;margin-bottom:8px;">${item.position}</div>
+      <div class="card-buttons">
+        <button class="status-btn" data-id="${item.id}" data-status="correto" title="Correto">&#9989; Correto</button>
+        <button class="status-btn" data-id="${item.id}" data-status="alterado" title="Alterado">&#9888;&#65039; Alterado</button>
+        <button class="status-btn" data-id="${item.id}" data-status="nao-nomeou" title="Nao nomeou">&#10060; N/Nomeou</button>
+        <button class="status-btn" data-id="${item.id}" data-status="imitacao" title="Imitacao">&#128260; Imitacao</button>
+        <button class="status-btn" data-id="${item.id}" data-status="nao-reconheceu" title="Nao reconheceu">&#10067; N/Reconh.</button>
+      </div>
+      <div class="card-production">
+        <label>Producao da crianca:</label>
+        <input type="text" data-id="${item.id}" placeholder="Transcreva a producao..." class="production-input">
+      </div>
+    </div>
+  `).join('');
+}
+
+function capitalize(str) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+/* ==========================================================
+   EVENT LISTENERS
+   ========================================================== */
+function setupEventListeners() {
+  // Botoes de status nos cards
+  document.getElementById('cardsContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('.status-btn');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.id);
+    const status = btn.dataset.status;
+    setItemStatus(id, status);
+  });
+
+  // Campo de producao
+  document.getElementById('cardsContainer').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('production-input')) return;
+    const id = parseInt(e.target.dataset.id);
+    if (!state.responses[id]) state.responses[id] = {};
+    state.responses[id].production = e.target.value;
+  });
+
+  // Data de nascimento
+  document.getElementById('patientDOB').addEventListener('change', (e) => {
+    calculateAge();
+    updateResults();
+  });
+
+  // Filtros
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterCards(btn.dataset.filter);
+    });
+  });
+
+  // Busca
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.item-card').forEach(card => {
+      const id = parseInt(card.dataset.id);
+      const item = PROTOCOL_ITEMS.find(i => i.id === id);
+      const match = item.word.toLowerCase().includes(q) ||
+                    item.phonemes.join(' ').toLowerCase().includes(q) ||
+                    item.position.toLowerCase().includes(q);
+      card.style.display = match ? '' : 'none';
+    });
+  });
+}
+
+/* ==========================================================
+   LOGICA DE STATUS
+   ========================================================== */
+function setItemStatus(id, status) {
+  // Toggle: se clicar no mesmo status, remove
+  if (state.responses[id] && state.responses[id].status === status) {
+    delete state.responses[id].status;
+    updateCardVisual(id, null);
+  } else {
+    if (!state.responses[id]) state.responses[id] = {};
+    state.responses[id].status = status;
+    updateCardVisual(id, status);
+  }
+  updateResults();
+}
+
+function updateCardVisual(id, status) {
+  const card = document.getElementById(`card-${id}`);
+  // Remove all status classes
+  card.className = card.className.replace(/status-\S+/g, '').trim();
+  if (status) card.classList.add(`status-${status}`);
+
+  // Update buttons
+  card.querySelectorAll('.status-btn').forEach(btn => {
+    btn.className = 'status-btn';
+    if (btn.dataset.status === status) {
+      btn.classList.add(`sel-${status}`);
+    }
+  });
+}
+
+/* ==========================================================
+   CALCULO DE IDADE
+   ========================================================== */
+function calculateAge() {
+  const dob = document.getElementById('patientDOB').value;
+  if (!dob) {
+    state.patientAge = null;
+    document.getElementById('patientAge').textContent = 'Selecione a data de nascimento';
+    return;
+  }
+  const birth = new Date(dob);
+  const today = new Date();
+  let years = today.getFullYear() - birth.getFullYear();
+  let months = today.getMonth() - birth.getMonth();
+  if (months < 0) { years--; months += 12; }
+  if (today.getDate() < birth.getDate()) {
+    months--;
+    if (months < 0) { years--; months += 12; }
+  }
+  state.patientAge = years + (months / 12);
+  document.getElementById('patientAge').textContent = `${years} ano${years !== 1 ? 's' : ''} e ${months} mes${months !== 1 ? 'es' : ''}`;
+}
+
+/* ==========================================================
+   ATUALIZACAO DE RESULTADOS EM TEMPO REAL
+   ========================================================== */
+function updateResults() {
+  const total = PROTOCOL_ITEMS.length;
+  let correto = 0, alterado = 0, naoNomeou = 0, imitacao = 0, naoReconheceu = 0;
+  let avaliados = 0;
+  const alteredPhonemes = new Set();
+  const alteredStructures = new Set();
+  const belowAgePhonemes = [];
+
+  Object.entries(state.responses).forEach(([id, resp]) => {
+    if (!resp.status) return;
+    avaliados++;
+    switch (resp.status) {
+      case 'correto': correto++; break;
+      case 'alterado':
+        alterado++;
+        const item = PROTOCOL_ITEMS.find(i => i.id === parseInt(id));
+        if (item) {
+          item.phonemes.forEach(p => alteredPhonemes.add(p));
+          if (item.category === 'onset-complexo') alteredStructures.add('Encontro Consonantal');
+          if (item.category === 'coda') alteredStructures.add('Coda');
+          alteredStructures.add(item.type + ' - ' + item.position);
+        }
+        break;
+      case 'nao-nomeou': naoNomeou++; break;
+      case 'imitacao': imitacao++; break;
+      case 'nao-reconheceu': naoReconheceu++; break;
+    }
+  });
+
+  // Atualizar numeros
+  document.getElementById('statTotal').textContent = avaliados;
+  document.getElementById('statCorreto').textContent = correto;
+  document.getElementById('statAlterado').textContent = alterado;
+  document.getElementById('statNaoNomeou').textContent = naoNomeou;
+  document.getElementById('statImitacao').textContent = imitacao;
+  document.getElementById('statNaoReconheceu').textContent = naoReconheceu;
+
+  // Barra de progresso
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  if (avaliados > 0) {
+    const pcts = [
+      { cls: 'green', val: correto },
+      { cls: 'red', val: alterado },
+      { cls: 'yellow', val: naoNomeou },
+      { cls: 'blue', val: imitacao },
+      { cls: 'purple', val: naoReconheceu }
+    ];
+    pcts.forEach(p => {
+      if (p.val > 0) {
+        const seg = document.createElement('div');
+        seg.className = `progress-segment ${p.cls}`;
+        seg.style.width = `${(p.val / total) * 100}%`;
+        bar.appendChild(seg);
+      }
+    });
+  }
+  document.getElementById('progressLabel').textContent = `${avaliados} / ${total} itens`;
+
+  // Fonemas alterados
+  const phList = document.getElementById('alteredPhonemes');
+  if (alteredPhonemes.size > 0) {
+    phList.innerHTML = Array.from(alteredPhonemes).map(p =>
+      `<li class="altered-phoneme">${p}</li>`
+    ).join('');
+  } else {
+    phList.innerHTML = '<li class="no-data">Nenhum fonema alterado</li>';
+  }
+
+  // Estruturas alteradas
+  const stList = document.getElementById('alteredStructures');
+  if (alteredStructures.size > 0) {
+    stList.innerHTML = Array.from(alteredStructures).map(s =>
+      `<li class="altered-structure">${s}</li>`
+    ).join('');
+  } else {
+    stList.innerHTML = '<li class="no-data">Nenhuma estrutura alterada</li>';
+  }
+
+  // Analise por idade
+  updateAgeAnalysis(alteredPhonemes);
+}
+
+function updateAgeAnalysis(alteredPhonemes) {
+  const el = document.getElementById('ageAnalysis');
+  if (state.patientAge === null || alteredPhonemes.size === 0) {
+    el.className = 'age-alert no-data';
+    if (state.patientAge === null) {
+      el.innerHTML = 'Preencha a data de nascimento e avalie itens para ver a analise por idade.';
+    } else if (alteredPhonemes.size === 0) {
+      el.innerHTML = 'Nenhum fonema alterado registrado. Avalie mais itens ou todos estao corretos.';
+    }
+    return;
+  }
+
+  const belowAge = [];
+  const withinAge = [];
+
+  alteredPhonemes.forEach(phoneme => {
+    const expected = PHONEME_AGE_TABLE[phoneme];
+    if (expected !== undefined) {
+      if (state.patientAge >= expected) {
+        belowAge.push({ phoneme, expected });
+      } else {
+        withinAge.push({ phoneme, expected });
+      }
+    }
+  });
+
+  if (belowAge.length > 0) {
+    el.className = 'age-alert warning';
+    el.innerHTML = `<strong>&#9888;&#65039; ABAIXO DO ESPERADO PARA A IDADE</strong>
+      <div class="age-alert-details">
+        <p style="margin:8px 0 4px;">Fonemas alterados que ja deveriam estar adquiridos:</p>
+        <ul>${belowAge.map(p => `<li>${p.phoneme} (esperado: ${formatAge(p.expected)})</li>`).join('')}</ul>
+        ${withinAge.length > 0 ? `<p style="margin:8px 0 4px;">Dentro do esperado (aquisicao posterior):</p>
+        <ul>${withinAge.map(p => `<li>${p.phoneme} (esperado: ${formatAge(p.expected)})</li>`).join('')}</ul>` : ''}
+      </div>`;
+  } else {
+    el.className = 'age-alert ok';
+    el.innerHTML = `<strong>&#9989; DENTRO DO ESPERADO PARA A IDADE</strong>
+      <div class="age-alert-details">
+        <p style="margin:8px 0 4px;">Fonemas alterados ainda em fase de aquisicao:</p>
+        <ul>${withinAge.map(p => `<li>${p.phoneme} (esperado: ${formatAge(p.expected)})</li>`).join('')}</ul>
+      </div>`;
+  }
+}
+
+function formatAge(years) {
+  const y = Math.floor(years);
+  const m = Math.round((years - y) * 12);
+  if (m === 0) return `${y} anos`;
+  return `${y}a ${m}m`;
+}
+
+/* ==========================================================
+   FILTROS
+   ========================================================== */
+function filterCards(filter) {
+  document.querySelectorAll('.item-card').forEach(card => {
+    const id = parseInt(card.dataset.id);
+    const cat = card.dataset.category;
+    const resp = state.responses[id];
+    let show = true;
+
+    switch (filter) {
+      case 'all': show = true; break;
+      case 'onset-simples': show = cat === 'onset-simples'; break;
+      case 'onset-complexo': show = cat === 'onset-complexo'; break;
+      case 'coda': show = cat === 'coda'; break;
+      case 'pendente': show = !resp || !resp.status; break;
+      case 'alterado': show = resp && resp.status === 'alterado'; break;
+    }
+    card.style.display = show ? '' : 'none';
+  });
+}
+
+/* ==========================================================
+   GERACAO DE RELATORIO
+   ========================================================== */
+function generateReport() {
+  const name = document.getElementById('patientName').value || '(nao informado)';
+  const age = document.getElementById('patientAge').textContent;
+  const record = document.getElementById('patientRecord').value || '(nao informado)';
+  const notes = document.getElementById('patientNotes').value || '(nenhuma)';
+  const today = new Date().toLocaleDateString('pt-BR');
+
+  let correto = 0, alterado = 0, naoNomeou = 0, imitacao = 0, naoReconheceu = 0;
+  const alteredItems = [];
+  const alteredPhonemes = new Set();
+  const correctItems = [];
+
+  Object.entries(state.responses).forEach(([id, resp]) => {
+    if (!resp.status) return;
+    const item = PROTOCOL_ITEMS.find(i => i.id === parseInt(id));
+    switch (resp.status) {
+      case 'correto':
+        correto++;
+        correctItems.push(item);
+        break;
+      case 'alterado':
+        alterado++;
+        alteredItems.push({ ...item, production: resp.production || '' });
+        item.phonemes.forEach(p => alteredPhonemes.add(p));
+        break;
+      case 'nao-nomeou': naoNomeou++; break;
+      case 'imitacao': imitacao++; break;
+      case 'nao-reconheceu': naoReconheceu++; break;
+    }
+  });
+
+  const total = correto + alterado + naoNomeou + imitacao + naoReconheceu;
+  const pctCorreto = total > 0 ? ((correto / total) * 100).toFixed(1) : 0;
+  const pctAlterado = total > 0 ? ((alterado / total) * 100).toFixed(1) : 0;
+
+  // Analise por idade
+  let ageAnalysisText = '';
+  if (state.patientAge !== null && alteredPhonemes.size > 0) {
+    const belowAge = [];
+    alteredPhonemes.forEach(phoneme => {
+      const expected = PHONEME_AGE_TABLE[phoneme];
+      if (expected !== undefined && state.patientAge >= expected) {
+        belowAge.push(phoneme);
+      }
+    });
+    if (belowAge.length > 0) {
+      ageAnalysisText = `ABAIXO DO ESPERADO para a idade. Fonemas que ja deveriam estar adquiridos: ${belowAge.join(', ')}.`;
+    } else {
+      ageAnalysisText = 'DENTRO DO ESPERADO para a idade. Alteracoes correspondem a fonemas ainda em fase de aquisicao.';
+    }
+  }
+
+  // Impressao clinica automatica
+  let clinicalImpression = '';
+  if (total === 0) {
+    clinicalImpression = 'Avaliacao nao realizada (nenhum item avaliado).';
+  } else if (alterado === 0) {
+    clinicalImpression = 'Sistema fonologico dentro dos padroes de normalidade. Nao foram observadas alteracoes fonologicas significativas.';
+  } else if (ageAnalysisText.includes('DENTRO DO ESPERADO')) {
+    clinicalImpression = 'Quadro sugestivo de desvio fonologico evolutivo. As alteracoes encontradas sao compativeis com a idade cronologica da crianca, correspondendo a processos fonologicos ainda esperados para a faixa etaria.';
+  } else if (alteredPhonemes.size <= 3) {
+    clinicalImpression = 'Quadro sugestivo de desvio fonologico leve. Observou-se alteracao em poucos fonemas, porem com producoes que ja deveriam estar adquiridas para a idade.';
+  } else if (alteredPhonemes.size <= 8) {
+    clinicalImpression = 'Quadro sugestivo de desvio fonologico moderado. Observaram-se alteracoes em diversos fonemas e/ou estruturas silabicas, com producoes abaixo do esperado para a idade cronologica da crianca.';
+  } else {
+    clinicalImpression = 'Quadro sugestivo de desvio fonologico moderado a grave. Observaram-se alteracoes em multiplos fonemas e estruturas silabicas, comprometendo significativamente a inteligibilidade da fala.';
+  }
+
+  const report = `
+=====================================================
+  RELATORIO DE AVALIACAO FONOLOGICA - PAFI
+  Protocolo de Avaliacao Fonologica Infantil
+=====================================================
+
+DATA DA AVALIACAO: ${today}
+
+--- IDENTIFICACAO ---
+Nome: ${name}
+Idade: ${age}
+Prontuario: ${record}
+Observacoes: ${notes}
+
+--- RESULTADOS QUANTITATIVOS ---
+Total de itens avaliados: ${total} / ${PROTOCOL_ITEMS.length}
+Acertos (correto): ${correto} (${pctCorreto}%)
+Alteracoes: ${alterado} (${pctAlterado}%)
+Nao nomeou: ${naoNomeou}
+Imitacao: ${imitacao}
+Nao reconheceu: ${naoReconheceu}
+
+--- FONEMAS ALTERADOS ---
+${alteredPhonemes.size > 0 ? Array.from(alteredPhonemes).join(', ') : 'Nenhum'}
+
+--- DETALHAMENTO DAS ALTERACOES ---
+${alteredItems.length > 0 ?
+  alteredItems.map(i => `  - Palavra: "${i.word}" | Fonema: ${i.phonemes.join(', ')} | Posicao: ${i.position}${i.production ? ' | Producao: "' + i.production + '"' : ''}`).join('\n')
+  : 'Nenhuma alteracao registrada.'}
+
+--- ANALISE POR IDADE ---
+${ageAnalysisText || 'Nao foi possivel realizar a analise (data de nascimento nao informada ou nenhum fonema alterado).'}
+
+--- IMPRESSAO CLINICA ---
+${clinicalImpression}
+
+--- RECOMENDACOES ---
+${alterado > 0 ? '- Realizar avaliacao complementar para confirmacao diagnostica.\n- Considerar inicio de intervencao terapeutica fonoaudiologica.\n- Reavaliar em 6 meses para acompanhamento da evolucao.' : '- Manter acompanhamento preventivo.\n- Reavaliar conforme necessidade clinica.'}
+
+=====================================================
+  Gerado automaticamente pelo PAFI Digital
+  Referencia: Bueno, Vidor & Alves (2010)
+=====================================================
+`.trim();
+
+  document.getElementById('reportBody').textContent = report;
+  document.getElementById('reportModal').classList.add('active');
+}
+
+function closeReport() {
+  document.getElementById('reportModal').classList.remove('active');
+}
+
+function copyReport() {
+  const text = document.getElementById('reportBody').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Relatorio copiado para a area de transferencia!');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('Relatorio copiado!');
+  });
+}
+
+function printReport() {
+  const text = document.getElementById('reportBody').textContent;
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>PAFI - Relatorio</title><style>body{font-family:monospace;white-space:pre-wrap;padding:40px;font-size:13px;line-height:1.6;}</style></head><body>${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</body></html>`);
+  w.document.close();
+  w.print();
+}
+
+/* ==========================================================
+   EXPORTACAO
+   ========================================================== */
+function exportJSON() {
+  const data = buildExportData();
+  const json = JSON.stringify(data, null, 2);
+  downloadFile(json, `pafi-avaliacao-${getFileDate()}.json`, 'application/json');
+}
+
+function exportTXT() {
+  const data = buildExportData();
+  let txt = `PAFI - AVALIACAO FONOLOGICA\nData: ${data.dataAvaliacao}\n\n`;
+  txt += `PACIENTE\nNome: ${data.paciente.nome}\nIdade: ${data.paciente.idade}\nProntuario: ${data.paciente.prontuario}\nObservacoes: ${data.paciente.observacoes}\n\n`;
+  txt += `RESULTADOS\nTotal avaliados: ${data.resultados.totalAvaliados}\nCorretos: ${data.resultados.corretos}\nAlterados: ${data.resultados.alterados}\nNao nomeou: ${data.resultados.naoNomeou}\nImitacao: ${data.resultados.imitacao}\nNao reconheceu: ${data.resultados.naoReconheceu}\n\n`;
+  txt += `ITENS AVALIADOS\n`;
+  data.itens.forEach(i => {
+    txt += `#${i.id} ${i.palavra} | ${i.fonemas} | Status: ${i.status || 'pendente'} | Producao: ${i.producao || '-'}\n`;
+  });
+  downloadFile(txt, `pafi-avaliacao-${getFileDate()}.txt`, 'text/plain');
+}
+
+function buildExportData() {
+  let correto = 0, alterado = 0, naoNomeou = 0, imitacao = 0, naoReconheceu = 0;
+
+  const itens = PROTOCOL_ITEMS.map(item => {
+    const resp = state.responses[item.id] || {};
+    if (resp.status === 'correto') correto++;
+    else if (resp.status === 'alterado') alterado++;
+    else if (resp.status === 'nao-nomeou') naoNomeou++;
+    else if (resp.status === 'imitacao') imitacao++;
+    else if (resp.status === 'nao-reconheceu') naoReconheceu++;
+    return {
+      id: item.id,
+      palavra: item.word,
+      tipo: item.type,
+      posicao: item.position,
+      fonemas: item.phonemes.join(', '),
+      status: resp.status || null,
+      producao: resp.production || null
+    };
+  });
+
+  return {
+    protocolo: 'PAFI - Protocolo de Avaliacao Fonologica Infantil',
+    versao: 'Digital 1.0',
+    dataAvaliacao: new Date().toLocaleDateString('pt-BR'),
+    paciente: {
+      nome: document.getElementById('patientName').value || '',
+      dataNascimento: document.getElementById('patientDOB').value || '',
+      idade: document.getElementById('patientAge').textContent,
+      prontuario: document.getElementById('patientRecord').value || '',
+      observacoes: document.getElementById('patientNotes').value || ''
+    },
+    resultados: {
+      totalItens: PROTOCOL_ITEMS.length,
+      totalAvaliados: correto + alterado + naoNomeou + imitacao + naoReconheceu,
+      corretos: correto,
+      alterados: alterado,
+      naoNomeou: naoNomeou,
+      imitacao: imitacao,
+      naoReconheceu: naoReconheceu
+    },
+    itens: itens
+  };
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type: type + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function getFileDate() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ==========================================================
+   RESET
+   ========================================================== */
+function resetAll() {
+  if (!confirm('Tem certeza que deseja limpar todos os dados? Esta acao nao pode ser desfeita.')) return;
+  state.responses = {};
+  state.patientAge = null;
+  document.getElementById('patientName').value = '';
+  document.getElementById('patientDOB').value = '';
+  document.getElementById('patientRecord').value = '';
+  document.getElementById('patientNotes').value = '';
+  document.getElementById('patientAge').textContent = 'Selecione a data de nascimento';
+  document.querySelectorAll('.item-card').forEach(card => {
+    card.className = card.className.replace(/status-\S+/g, '').trim() + '';
+    card.querySelectorAll('.status-btn').forEach(btn => btn.className = 'status-btn');
+    card.querySelector('.production-input').value = '';
+  });
+  // Reset filter
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-filter="all"]').classList.add('active');
+  filterCards('all');
+  updateResults();
+}
+</script>
+</body>
+</html>
